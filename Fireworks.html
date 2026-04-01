@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fireworks</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background-color: #c2e9fb; /* smooth light blue */
+        overflow: hidden;
+    }
+
+    #container {
+        position: relative;
+        z-index: 1;
+        margin-top: 50px;
+    }
+
+    .box {
+        display: inline-block;
+        width: 60px;
+        height: 60px;
+        margin: 5px;
+        background: #000000; /* black tiles */
+        color: red;
+        font-weight: bold;
+        font-size: 20px;
+        line-height: 60px;
+        text-align: center;
+        border-radius: 12px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+    }
+
+    .space {
+        display: inline-block;
+        width: 50px;
+    }
+
+    #fireworks {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .particle, .rocket {
+        position: absolute;
+        border-radius: 50%;
+    }
+</style>
+</head>
+<body>
+
+<div id="fireworks"></div>
+
+<div id="container">
+    <!-- NAME -->
+    <div class="box">E</div>
+    <div class="box">D</div>
+    <div class="box">M</div>
+    <div class="box">U</div>
+    <div class="box">N</div>
+     <div class="box">D</div>
+
+    <div class="space"></div>
+
+    <div class="box">M</div>
+    <div class="box">U</div>
+    <div class="box">R</div>
+    <div class="box">I</div>
+    <div class="box">I</div>
+    <div class="box">T</div>
+     <div class="box">I</div>
+
+    <br><br>
+
+    <!-- REG NUMBER -->
+    <div class="box">S</div>
+    <div class="box">C</div>
+    <div class="box">T</div>
+    <div class="box">2</div>
+    <div class="box">2</div>
+    <div class="box">1</div>
+    <div class="box">-</div>
+    <div class="box">0</div>
+    <div class="box">2</div>
+    <div class="box">7</div>
+    <div class="box">8</div>
+    <div class="box">/</div>
+    <div class="box">2</div>
+    <div class="box">0</div>
+    <div class="box">2</div>
+    <div class="box">5</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/2.0.2/anime.min.js"></script>
+<script>
+    // Tile animation
+    anime({
+        targets: '.box',
+        translateY: [{ value: 200, duration: 500 }, { value: 0, duration: 800 }],
+        rotate: { value: '1turn', easing: 'easeInOutSine' },
+        delay: (el, i) => i * 250
+    });
+
+    // Fireworks effect
+    const fireworkColors = ["#ff4d4d", "#ffd93d", "#6effa3", "#4facfe", "#ff7fff", "#ffb347", "#00ffff", "#ff1493", "#ff4500"];
+
+    function createFirework() {
+        const container = document.getElementById("fireworks");
+
+        // Pick one color for this firework
+        const fireworkColor = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
+
+        // Rocket
+        const rocket = document.createElement("div");
+        rocket.classList.add("rocket");
+        rocket.style.width = "6px";  // thicker rocket
+        rocket.style.height = "16px"; // taller rocket
+        rocket.style.background = "#ffffff";
+        rocket.style.left = Math.random() * window.innerWidth + "px";
+        rocket.style.top = window.innerHeight + "px";
+        container.appendChild(rocket);
+
+        const rocketHeight = 250 + Math.random() * 200;
+
+        // Rocket trail
+        const trail = [];
+        for(let t=0;t<5;t++){
+            const spark = document.createElement("div");
+            spark.classList.add("particle");
+            const size = 3 + Math.random()*2; // thicker trail
+            spark.style.width = size + "px";
+            spark.style.height = size + "px";
+            spark.style.background = fireworkColor; // trail matches firework color
+            container.appendChild(spark);
+            trail.push(spark);
+        }
+
+        anime({
+            targets: rocket,
+            translateY: -rocketHeight,
+            duration: 700 + Math.random()*400,
+            easing: "easeOutCubic",
+            update: function(){
+                const rocketRect = rocket.getBoundingClientRect();
+                trail.forEach((spark, i)=>{
+                    spark.style.left = rocketRect.left + (Math.random()*6-3) + "px";
+                    spark.style.top = rocketRect.top + i*2 + "px";
+                });
+            },
+            complete: function() {
+                // Explosion
+                const numParticles = 80 + Math.floor(Math.random()*40);
+                for (let i = 0; i < numParticles; i++) {
+                    const particle = document.createElement("div");
+                    particle.classList.add("particle");
+                    const size = 5 + Math.random()*5; // thicker particles
+                    particle.style.width = size + "px";
+                    particle.style.height = size + "px";
+                    particle.style.background = fireworkColor;
+
+                    const rocketRect = rocket.getBoundingClientRect();
+                    particle.style.left = rocketRect.left + "px";
+                    particle.style.top = rocketRect.top + "px";
+                    container.appendChild(particle);
+
+                    const angle = Math.random()*2*Math.PI;
+                    const distance = 200 + Math.random()*100;
+                    const moveX = Math.cos(angle) * distance;
+                    const moveY = Math.sin(angle) * distance;
+
+                    anime({
+                        targets: particle,
+                        translateX: moveX,
+                        translateY: moveY,
+                        opacity: [1,0],
+                        scale: [1,0.5],
+                        duration: 1500 + Math.random()*600,
+                        easing: "easeOutExpo",
+                        complete: () => particle.remove()
+                    });
+                }
+                rocket.remove();
+                trail.forEach(s => s.remove());
+            }
+        });
+    }
+
+    setInterval(createFirework, 500);
+</script>
+</body>
+</html>
